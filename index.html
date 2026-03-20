@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which Side of IT Are You?</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Fraunces:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #11111a;
+    --surface2: #1a1a28;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8e8f0;
+    --muted: #6b6b88;
+    --hardware: #f97316;
+    --hardware-dim: rgba(249,115,22,0.12);
+    --software: #3b82f6;
+    --software-dim: rgba(59,130,246,0.12);
+    --theory: #a855f7;
+    --theory-dim: rgba(168,85,247,0.12);
+    --graphic: #ec4899;
+    --graphic-dim: rgba(236,72,153,0.12);
+    --accent: #00ffd5;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease, width 0.2s, height 0.2s, opacity 0.2s;
+    opacity: 0.5;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9990; opacity: 0.6;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; text-align: center; padding: 2rem;
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,213,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,213,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridDrift 20s linear infinite;
+  }
+  @keyframes gridDrift {
+    from { transform: translateY(0); }
+    to { transform: translateY(60px); }
+  }
+
+  .hero-orbs {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.18;
+    animation: orbFloat 8s ease-in-out infinite alternate;
+  }
+  .orb1 { width: 500px; height: 500px; background: var(--hardware); top: -100px; left: -100px; animation-delay: 0s; }
+  .orb2 { width: 400px; height: 400px; background: var(--software); bottom: -80px; right: -80px; animation-delay: -2s; }
+  .orb3 { width: 300px; height: 300px; background: var(--graphic); top: 40%; left: 40%; animation-delay: -4s; }
+  .orb4 { width: 350px; height: 350px; background: var(--theory); bottom: 10%; left: 20%; animation-delay: -6s; }
+  @keyframes orbFloat {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(30px, -30px) scale(1.05); }
+  }
+
+  .hero-tag {
+    font-size: 0.7rem; letter-spacing: 0.3em; color: var(--accent);
+    text-transform: uppercase; margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 10vw, 8rem);
+    font-weight: 800; line-height: 0.9;
+    margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp 0.9s 0.5s forwards;
+  }
+  .hero-title span { display: block; }
+  .hero-title .line1 { color: var(--text); }
+  .hero-title .line2 {
+    background: linear-gradient(90deg, var(--hardware), var(--software), var(--theory), var(--graphic));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-size: 300% 100%; animation: gradShift 4s linear infinite, fadeUp 0.9s 0.5s forwards;
+  }
+  @keyframes gradShift {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 300% 0%; }
+  }
+
+  .hero-sub {
+    font-size: clamp(0.85rem, 2vw, 1rem); color: var(--muted); max-width: 560px;
+    line-height: 1.7; margin-bottom: 3rem;
+    opacity: 0; animation: fadeUp 0.9s 0.7s forwards;
+  }
+
+  .hero-tracks {
+    display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center;
+    opacity: 0; animation: fadeUp 0.9s 0.9s forwards;
+  }
+  .track-pill {
+    padding: 0.45rem 1rem; border-radius: 100px; font-size: 0.72rem;
+    letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid;
+    cursor: pointer; transition: all 0.25s;
+  }
+  .track-pill.hw { border-color: var(--hardware); color: var(--hardware); background: var(--hardware-dim); }
+  .track-pill.sw { border-color: var(--software); color: var(--software); background: var(--software-dim); }
+  .track-pill.th { border-color: var(--theory); color: var(--theory); background: var(--theory-dim); }
+  .track-pill.gr { border-color: var(--graphic); color: var(--graphic); background: var(--graphic-dim); }
+  .track-pill:hover { transform: translateY(-2px) scale(1.04); }
+
+  .scroll-hint {
+    position: absolute; bottom: 2rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+    color: var(--muted); font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .scroll-hint::after {
+    content: ''; width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+  }
+  @keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── QUIZ SECTION ─── */
+  .section {
+    max-width: 1200px; margin: 0 auto; padding: 6rem 2rem;
+  }
+
+  .section-label {
+    font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 300; margin-bottom: 1rem; color: var(--text);
+  }
+  .section-sub {
+    color: var(--muted); font-size: 0.85rem; line-height: 1.7; max-width: 600px;
+    margin-bottom: 3rem;
+  }
+
+  /* ─── TRACK CARDS ─── */
+  .tracks-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5px; background: var(--border);
+    border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+  }
+
+  .track-card {
+    background: var(--surface);
+    padding: 2.5rem 2rem;
+    position: relative; overflow: hidden;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .track-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .track-card.hw::before { background: var(--hardware-dim); }
+  .track-card.sw::before { background: var(--software-dim); }
+  .track-card.th::before { background: var(--theory-dim); }
+  .track-card.gr::before { background: var(--graphic-dim); }
+  .track-card:hover::before { opacity: 1; }
+  .track-card:hover .track-card-arrow { transform: translate(4px, -4px); }
+
+  .track-card-icon {
+    font-size: 2.5rem; margin-bottom: 1.2rem; display: block;
+    filter: grayscale(0.4); transition: filter 0.3s;
+  }
+  .track-card:hover .track-card-icon { filter: grayscale(0); }
+
+  .track-card-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem; font-weight: 700; margin-bottom: 0.4rem;
+  }
+  .track-card.hw .track-card-name { color: var(--hardware); }
+  .track-card.sw .track-card-name { color: var(--software); }
+  .track-card.th .track-card-name { color: var(--theory); }
+  .track-card.gr .track-card-name { color: var(--graphic); }
+
+  .track-card-desc {
+    font-size: 0.78rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.5rem;
+  }
+
+  .track-card-arrow {
+    font-size: 1.2rem; transition: transform 0.25s;
+    color: var(--muted);
+  }
+
+  /* ─── DEEP DIVE SECTIONS ─── */
+  .deep-section {
+    padding: 5rem 2rem; border-top: 1px solid var(--border);
+    position: relative;
+  }
+  .deep-inner { max-width: 1200px; margin: 0 auto; }
+
+  .deep-header {
+    display: flex; align-items: flex-start; gap: 2rem; flex-wrap: wrap;
+    margin-bottom: 4rem;
+  }
+  .deep-number {
+    font-family: 'Syne', sans-serif; font-size: 5rem; font-weight: 800;
+    line-height: 1; opacity: 0.07; user-select: none;
+    flex-shrink: 0;
+  }
+  .deep-header-text { flex: 1; min-width: 260px; }
+  .deep-title {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800; margin-bottom: 0.5rem;
+  }
+  .deep-subtitle {
+    font-size: 0.8rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .deep-intro { color: var(--muted); font-size: 0.85rem; line-height: 1.8; max-width: 700px; }
+
+  /* Colored bars */
+  .deep-hw .deep-title, .deep-hw .deep-number { color: var(--hardware); }
+  .deep-sw .deep-title, .deep-sw .deep-number { color: var(--software); }
+  .deep-th .deep-title, .deep-th .deep-number { color: var(--theory); }
+  .deep-gr .deep-title, .deep-gr .deep-number { color: var(--graphic); }
+
+  .stripe {
+    height: 3px; width: 80px; border-radius: 2px; margin-bottom: 1.5rem;
+  }
+  .deep-hw .stripe { background: var(--hardware); }
+  .deep-sw .stripe { background: var(--software); }
+  .deep-th .stripe { background: var(--theory); }
+  .deep-gr .stripe { background: var(--graphic); }
+
+  /* Subsections */
+  .subsections { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+
+  .sub-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.8rem;
+    transition: transform 0.25s, border-color 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .sub-card:hover { transform: translateY(-4px); }
+  .deep-hw .sub-card:hover { border-color: var(--hardware); }
+  .deep-sw .sub-card:hover { border-color: var(--software); }
+  .deep-th .sub-card:hover { border-color: var(--theory); }
+  .deep-gr .sub-card:hover { border-color: var(--graphic); }
+
+  .sub-card-head {
+    display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.2rem;
+  }
+  .sub-card-icon { font-size: 1.4rem; }
+  .sub-card-title {
+    font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700;
+  }
+  .sub-card ul {
+    list-style: none; display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .sub-card ul li {
+    font-size: 0.78rem; color: var(--muted); line-height: 1.5;
+    padding-left: 1rem; position: relative;
+  }
+  .sub-card ul li::before {
+    content: '›'; position: absolute; left: 0; color: var(--accent); font-weight: 700;
+  }
+
+  /* Traits */
+  .traits-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem; margin-top: 2.5rem;
+  }
+  .trait-chip {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1.2rem;
+    display: flex; flex-direction: column; gap: 0.4rem;
+    transition: transform 0.2s;
+  }
+  .trait-chip:hover { transform: scale(1.02); }
+  .trait-chip-label {
+    font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .trait-chip-value {
+    font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700;
+  }
+  .deep-hw .trait-chip-value { color: var(--hardware); }
+  .deep-sw .trait-chip-value { color: var(--software); }
+  .deep-th .trait-chip-value { color: var(--theory); }
+  .deep-gr .trait-chip-value { color: var(--graphic); }
+
+  /* Salary bar */
+  .salary-row {
+    margin-top: 2.5rem; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.8rem; display: flex; gap: 2rem; flex-wrap: wrap;
+    align-items: center;
+  }
+  .salary-label { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .salary-range {
+    font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800;
+  }
+  .salary-bar-wrap { flex: 1; min-width: 180px; }
+  .salary-bar {
+    height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;
+    margin-top: 0.5rem;
+  }
+  .salary-fill { height: 100%; border-radius: 3px; transition: width 1.5s cubic-bezier(0.23, 1, 0.32, 1); }
+  .deep-hw .salary-fill { background: var(--hardware); }
+  .deep-sw .salary-fill { background: var(--software); }
+  .deep-th .salary-fill { background: var(--theory); }
+  .deep-gr .salary-fill { background: var(--graphic); }
+
+  /* ─── QUIZ ─── */
+  .quiz-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 3rem; max-width: 720px; margin: 0 auto;
+    position: relative; overflow: hidden;
+  }
+  .quiz-wrap::before {
+    content: '';
+    position: absolute; top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    opacity: 0.04; pointer-events: none;
+  }
+
+  .quiz-progress {
+    display: flex; gap: 4px; margin-bottom: 2rem;
+  }
+  .quiz-prog-dot {
+    height: 3px; flex: 1; border-radius: 2px;
+    background: var(--border); transition: background 0.4s;
+  }
+  .quiz-prog-dot.done { background: var(--accent); }
+
+  .quiz-q {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    font-weight: 300; color: var(--text); margin-bottom: 2rem; line-height: 1.4;
+    min-height: 60px;
+  }
+
+  .quiz-options {
+    display: flex; flex-direction: column; gap: 0.8rem;
+  }
+  .quiz-opt {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1rem 1.4rem;
+    cursor: pointer; font-size: 0.82rem; line-height: 1.5; color: var(--text);
+    transition: all 0.2s; text-align: left;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .quiz-opt:hover { background: var(--surface); border-color: var(--accent); transform: translateX(4px); }
+  .quiz-opt-letter {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: var(--border); display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; letter-spacing: 0.05em; flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .quiz-opt:hover .quiz-opt-letter { background: var(--accent); color: var(--bg); }
+
+  .quiz-result {
+    display: none; text-align: center;
+  }
+  .quiz-result.show { display: block; animation: fadeUp 0.5s forwards; }
+  .quiz-result-badge {
+    font-size: 4rem; margin-bottom: 1rem;
+  }
+  .quiz-result-track {
+    font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800;
+    margin-bottom: 0.5rem;
+  }
+  .quiz-result-desc { color: var(--muted); font-size: 0.82rem; line-height: 1.7; margin-bottom: 2rem; }
+  .quiz-restart {
+    background: transparent; border: 1px solid var(--accent);
+    color: var(--accent); padding: 0.8rem 2rem; border-radius: 100px;
+    cursor: pointer; font-family: 'DM Mono', monospace; font-size: 0.8rem;
+    letter-spacing: 0.1em; text-transform: uppercase; transition: all 0.25s;
+  }
+  .quiz-restart:hover { background: var(--accent); color: var(--bg); }
+
+  /* ─── COMPARISON TABLE ─── */
+  .compare-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+  .compare-table th {
+    font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.1em; padding: 1.2rem 1rem;
+    text-align: left; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .compare-table th:nth-child(2) { color: var(--hardware); }
+  .compare-table th:nth-child(3) { color: var(--software); }
+  .compare-table th:nth-child(4) { color: var(--theory); }
+  .compare-table th:nth-child(5) { color: var(--graphic); }
+
+  .compare-table td {
+    padding: 1rem; border-bottom: 1px solid var(--border);
+    vertical-align: top; color: var(--muted); line-height: 1.5;
+  }
+  .compare-table td:first-child {
+    color: var(--text); font-family: 'Syne', sans-serif; font-size: 0.75rem;
+    font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap;
+  }
+  .compare-table tr:hover td { background: var(--surface2); }
+  .compare-table .dot-high { color: var(--accent); }
+  .compare-table .dot-mid { color: var(--muted); }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border); border-radius: 12px;
+  }
+
+  /* ─── FOOTER ─── */
+  .footer {
+    border-top: 1px solid var(--border); text-align: center;
+    padding: 3rem 2rem; color: var(--muted); font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+  .footer span { color: var(--accent); }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* ─── NAV ─── */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2rem 2rem;
+    background: rgba(10, 10, 15, 0.7); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    transform: translateY(-100%);
+    animation: navDrop 0.6s 1.2s forwards;
+  }
+  @keyframes navDrop {
+    to { transform: translateY(0); }
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 800;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .tracks-grid { grid-template-columns: 1fr; }
+    .compare-table th, .compare-table td { padding: 0.7rem 0.6rem; }
+  }
+
+  .bg-stripe {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+  }
+  .deep-section > * { position: relative; z-index: 1; }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">IT · Pathfinder</div>
+  <ul class="nav-links">
+    <li><a href="#hardware">Hardware</a></li>
+    <li><a href="#software">Software</a></li>
+    <li><a href="#theory">Theory</a></li>
+    <li><a href="#graphic">Graphic</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+    <li><a href="#compare">Compare</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="orb orb4"></div>
+  </div>
+
+  <p class="hero-tag">Your IT Career Compass · 2024 Edition</p>
+  <h1 class="hero-title">
+    <span class="line1">Which Side</span>
+    <span class="line2">of IT?</span>
+  </h1>
+  <p class="hero-sub">
+    IT is not a single road — it's an entire universe of disciplines.
+    Hardware, Software, Theory, and Design each demand a different mind.
+    Discover where yours belongs.
+  </p>
+  <div class="hero-tracks">
+    <a href="#hardware" class="track-pill hw">⚙ Hardware</a>
+    <a href="#software" class="track-pill sw">💻 Software</a>
+    <a href="#theory" class="track-pill th">🧠 Theory</a>
+    <a href="#graphic" class="track-pill gr">🎨 Graphic / UI</a>
+  </div>
+
+  <div class="scroll-hint">scroll</div>
+</section>
+
+<!-- OVERVIEW CARDS -->
+<div class="section">
+  <p class="section-label reveal">Four Worlds of IT</p>
+  <h2 class="section-title reveal">Where do you belong?</h2>
+  <p class="section-sub reveal">Each path has its own culture, tools, mindset, and career ceiling. Understanding the differences is the first step.</p>
+
+  <div class="tracks-grid reveal">
+    <a href="#hardware" style="text-decoration:none">
+    <div class="track-card hw">
+      <span class="track-card-icon">⚙️</span>
+      <div class="track-card-name">Hardware / Technical</div>
+      <p class="track-card-desc">You build what software runs on. Circuits, servers, embedded systems, networking gear — the physical foundation of the digital world.</p>
+      <div class="track-card-arrow">↗</div>
+    </div>
+    </a>
+    <a href="#software" style="text-decoration:none">
+    <div class="track-card sw">
+      <span class="track-card-icon">💻</span>
+      <div class="track-card-name">Software Development</div>
+      <p class="track-card-desc">You write the logic. From mobile apps to cloud infrastructure, databases to AI models — if it runs, you built it.</p>
+      <div class="track-card-arrow">↗</div>
+    </div>
+    </a>
+    <a href="#theory" style="text-decoration:none">
+    <div class="track-card th">
+      <span class="track-card-icon">🧠</span>
+      <div class="track-card-name">Theoretical / Academic</div>
+      <p class="track-card-desc">You advance the science. Algorithms, cryptography, AI research, complexity theory — you write the papers that change the field.</p>
+      <div class="track-card-arrow">↗</div>
+    </div>
+    </a>
+    <a href="#graphic" style="text-decoration:none">
+    <div class="track-card gr">
+      <span class="track-card-icon">🎨</span>
+      <div class="track-card-name">Graphic / UI·UX Design</div>
+      <p class="track-card-desc">You shape the experience. Interfaces, branding, motion, visual systems — the human side of every digital product.</p>
+      <div class="track-card-arrow">↗</div>
+    </div>
+    </a>
+  </div>
+</div>
+
+<!-- ══════════════ HARDWARE ══════════════ -->
+<section class="deep-section deep-hw" id="hardware">
+  <div class="deep-inner">
+    <div class="deep-header reveal">
+      <div class="deep-number">01</div>
+      <div class="deep-header-text">
+        <p class="deep-subtitle">Technical Track</p>
+        <div class="stripe"></div>
+        <h2 class="deep-title">Hardware & Technical IT</h2>
+        <p class="deep-intro">
+          The hardware side of IT keeps civilization running. You are the person who understands electricity,
+          signal integrity, heat dissipation, and protocol stacks at a physical level. Without hardware engineers,
+          nothing else exists. This path demands rigor, patience, and a love for tangible results.
+        </p>
+      </div>
+    </div>
+
+    <div class="subsections">
+      <div class="sub-card reveal reveal-delay-1">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🖥️</span>
+          <div class="sub-card-title">Computer Hardware Engineering</div>
+        </div>
+        <ul>
+          <li>CPU architecture design (x86, ARM, RISC-V)</li>
+          <li>PCB layout and signal integrity analysis</li>
+          <li>Memory hierarchy: SRAM, DRAM, NVM</li>
+          <li>FPGA and ASIC design with VHDL / Verilog</li>
+          <li>Thermal management and power delivery</li>
+          <li>Hardware debugging: oscilloscopes, logic analyzers</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-2">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🌐</span>
+          <div class="sub-card-title">Networking & Infrastructure</div>
+        </div>
+        <ul>
+          <li>OSI model — all 7 layers in practice</li>
+          <li>BGP, OSPF, MPLS routing protocols</li>
+          <li>Data center design: top-of-rack vs spine-leaf</li>
+          <li>Fiber optics, 5G RAN, SD-WAN</li>
+          <li>Network security: firewalls, IDS/IPS, VPN</li>
+          <li>Cisco, Juniper, Aruba certifications (CCNA → CCIE)</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-3">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🤖</span>
+          <div class="sub-card-title">Embedded Systems & IoT</div>
+        </div>
+        <ul>
+          <li>Microcontrollers: AVR, STM32, ESP32</li>
+          <li>Real-time operating systems (FreeRTOS, Zephyr)</li>
+          <li>Communication: I²C, SPI, UART, CAN bus</li>
+          <li>Sensor fusion, ADC/DAC design</li>
+          <li>Low-power design for battery devices</li>
+          <li>Industrial protocols: Modbus, OPC-UA</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-1">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🛡️</span>
+          <div class="sub-card-title">IT Support & Systems Admin</div>
+        </div>
+        <ul>
+          <li>Windows Server, Active Directory, Group Policy</li>
+          <li>Linux administration: systemd, cron, iptables</li>
+          <li>Virtualization: VMware, Hyper-V, Proxmox</li>
+          <li>Storage: RAID configurations, SAN/NAS</li>
+          <li>Backup & disaster recovery planning</li>
+          <li>Help-desk through enterprise sysadmin roles</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-2">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">☁️</span>
+          <div class="sub-card-title">Cloud & DevOps Infrastructure</div>
+        </div>
+        <ul>
+          <li>AWS, Azure, GCP — compute, storage, networking</li>
+          <li>Infrastructure as Code: Terraform, Ansible</li>
+          <li>Container orchestration: Kubernetes, ECS</li>
+          <li>CI/CD pipelines: GitHub Actions, Jenkins</li>
+          <li>Observability: Prometheus, Grafana, ELK</li>
+          <li>Cost optimization and FinOps practices</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-3">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🔬</span>
+          <div class="sub-card-title">Cybersecurity (Hardware Layer)</div>
+        </div>
+        <ul>
+          <li>Hardware Security Modules (HSMs)</li>
+          <li>TPM chips, Secure Boot, firmware analysis</li>
+          <li>Side-channel attacks (power, EM, timing)</li>
+          <li>Penetration testing physical infrastructure</li>
+          <li>SCADA / ICS / OT security</li>
+          <li>Hardware implants and supply-chain threats</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="traits-grid reveal">
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">Methodical Patience</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">Physical Curiosity</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">Detail Obsession</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">Systematic Thinking</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Loves</span><span class="trait-chip-value">Taking Things Apart</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Loves</span><span class="trait-chip-value">Reliability & Uptime</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Works With</span><span class="trait-chip-value">C, C++, Verilog, Bash</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Dislikes</span><span class="trait-chip-value">Ambiguity Without Data</span></div>
+    </div>
+
+    <div class="salary-row reveal">
+      <div>
+        <div class="salary-label">Global Salary Range</div>
+        <div class="salary-range" style="color:var(--hardware)">$55k – $180k</div>
+      </div>
+      <div class="salary-bar-wrap">
+        <div class="salary-label">Relative Demand in 2024</div>
+        <div class="salary-bar"><div class="salary-fill" data-width="72" style="width:0%"></div></div>
+      </div>
+      <div>
+        <div class="salary-label">Top Certifications</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:0.3rem">CompTIA A+ · CCIE · AWS SAA · RHCSA</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SOFTWARE ══════════════ -->
+<section class="deep-section deep-sw" id="software">
+  <div class="deep-inner">
+    <div class="deep-header reveal">
+      <div class="deep-number">02</div>
+      <div class="deep-header-text">
+        <p class="deep-subtitle">Software Track</p>
+        <div class="stripe"></div>
+        <h2 class="deep-title">Software Development</h2>
+        <p class="deep-intro">
+          Software developers translate human intent into machine instructions. This is the most diverse
+          corner of IT — you might build a trading algorithm, a social app, or an OS kernel. What unites
+          all software people is an addiction to problem-solving and a love for elegant abstractions.
+        </p>
+      </div>
+    </div>
+
+    <div class="subsections">
+      <div class="sub-card reveal reveal-delay-1">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🌍</span>
+          <div class="sub-card-title">Front-End Development</div>
+        </div>
+        <ul>
+          <li>HTML5, CSS3, JavaScript (ES2024)</li>
+          <li>React, Vue, Svelte, Angular ecosystems</li>
+          <li>Web performance: Core Web Vitals, lazy loading</li>
+          <li>Accessibility (WCAG 2.2) and semantic markup</li>
+          <li>CSS architecture: BEM, Tailwind, CSS-in-JS</li>
+          <li>Browser APIs: WebGL, WebAssembly, Service Workers</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-2">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">⚡</span>
+          <div class="sub-card-title">Back-End Development</div>
+        </div>
+        <ul>
+          <li>REST, GraphQL, gRPC API design</li>
+          <li>Node.js, Python (Django/FastAPI), Go, Java (Spring)</li>
+          <li>Databases: PostgreSQL, MySQL, MongoDB, Redis</li>
+          <li>Message queues: Kafka, RabbitMQ, SQS</li>
+          <li>Authentication: OAuth2, JWT, SAML</li>
+          <li>Microservices vs monolith tradeoffs</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-3">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">📱</span>
+          <div class="sub-card-title">Mobile Development</div>
+        </div>
+        <ul>
+          <li>iOS: Swift, SwiftUI, Xcode, App Store guidelines</li>
+          <li>Android: Kotlin, Jetpack Compose, Material 3</li>
+          <li>Cross-platform: React Native, Flutter, Expo</li>
+          <li>Mobile performance: memory, battery, ANR prevention</li>
+          <li>Push notifications, deep linking, offline sync</li>
+          <li>App store optimization (ASO) basics</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-1">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🤖</span>
+          <div class="sub-card-title">AI / ML Engineering</div>
+        </div>
+        <ul>
+          <li>PyTorch, TensorFlow, JAX model training</li>
+          <li>LLM fine-tuning: LoRA, RLHF, DPO</li>
+          <li>MLOps: MLflow, Weights & Biases, Kubeflow</li>
+          <li>Feature engineering, data pipelines (Spark, dbt)</li>
+          <li>Model deployment: TensorRT, ONNX, Triton</li>
+          <li>Prompt engineering and RAG architectures</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-2">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🎮</span>
+          <div class="sub-card-title">Game Development</div>
+        </div>
+        <ul>
+          <li>Engines: Unity (C#), Unreal (C++/Blueprints), Godot</li>
+          <li>Graphics programming: shaders, PBR, deferred rendering</li>
+          <li>Physics engines, collision detection, ECS patterns</li>
+          <li>Multiplayer: netcode, rollback, lag compensation</li>
+          <li>Audio engineering: spatial audio, FMOD, Wwise</li>
+          <li>Optimization: draw calls, LOD, occlusion culling</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-3">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🔒</span>
+          <div class="sub-card-title">Security Engineering</div>
+        </div>
+        <ul>
+          <li>OWASP Top 10, secure coding practices</li>
+          <li>Static analysis (Semgrep, Snyk), DAST tools</li>
+          <li>Reverse engineering: Ghidra, IDA Pro, x64dbg</li>
+          <li>Exploit development, memory safety, fuzzing</li>
+          <li>Zero-trust architecture design</li>
+          <li>Compliance: SOC 2, ISO 27001, PCI-DSS</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="traits-grid reveal">
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">Logical Abstraction</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">Persistence</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">Continuous Learning</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">System Thinking</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Loves</span><span class="trait-chip-value">Making Things Work</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Loves</span><span class="trait-chip-value">Elegant Code</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Works With</span><span class="trait-chip-value">Python, JS, Go, Rust</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Dislikes</span><span class="trait-chip-value">Repetitive Manual Work</span></div>
+    </div>
+
+    <div class="salary-row reveal">
+      <div>
+        <div class="salary-label">Global Salary Range</div>
+        <div class="salary-range" style="color:var(--software)">$70k – $400k+</div>
+      </div>
+      <div class="salary-bar-wrap">
+        <div class="salary-label">Relative Demand in 2024</div>
+        <div class="salary-bar"><div class="salary-fill" data-width="95" style="width:0%"></div></div>
+      </div>
+      <div>
+        <div class="salary-label">Top Certifications</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:0.3rem">AWS SAA · GCP Pro Dev · Azure Dev · CKAD</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ THEORY ══════════════ -->
+<section class="deep-section deep-th" id="theory">
+  <div class="deep-inner">
+    <div class="deep-header reveal">
+      <div class="deep-number">03</div>
+      <div class="deep-header-text">
+        <p class="deep-subtitle">Academic & Research Track</p>
+        <div class="stripe"></div>
+        <h2 class="deep-title">Theoretical Computer Science</h2>
+        <p class="deep-intro">
+          Theory people ask why things work, not just how. They discover the mathematical foundations
+          that constrain what computers can ever do. This path leads to academia, research labs, and
+          the highest-leverage roles at companies like DeepMind, Bell Labs successors, and national
+          research institutes. It demands a love for abstraction above all.
+        </p>
+      </div>
+    </div>
+
+    <div class="subsections">
+      <div class="sub-card reveal reveal-delay-1">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">📊</span>
+          <div class="sub-card-title">Algorithms & Complexity</div>
+        </div>
+        <ul>
+          <li>Asymptotic analysis: Big-O, Θ, Ω notation</li>
+          <li>P vs NP — understanding and implications</li>
+          <li>Dynamic programming, greedy, divide-and-conquer</li>
+          <li>Graph algorithms: Dijkstra, A*, max-flow</li>
+          <li>Approximation algorithms for NP-hard problems</li>
+          <li>Randomized algorithms and probabilistic analysis</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-2">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🔐</span>
+          <div class="sub-card-title">Cryptography</div>
+        </div>
+        <ul>
+          <li>Symmetric crypto: AES, ChaCha20, modes of operation</li>
+          <li>Asymmetric crypto: RSA, ECC, Diffie-Hellman</li>
+          <li>Zero-knowledge proofs (zk-SNARKs, Bulletproofs)</li>
+          <li>Post-quantum cryptography (CRYSTALS-Kyber, Dilithium)</li>
+          <li>Hash functions: SHA-3, BLAKE3, Merkle trees</li>
+          <li>Cryptographic protocols: TLS 1.3, Signal, MPC</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-3">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🧬</span>
+          <div class="sub-card-title">AI Research & Theory</div>
+        </div>
+        <ul>
+          <li>Statistical learning theory, PAC learnability</li>
+          <li>Deep learning theory: optimization landscapes</li>
+          <li>Attention mechanisms, transformers from first principles</li>
+          <li>Reinforcement learning: MDPs, policy gradients, MCTS</li>
+          <li>AI safety: alignment, interpretability, robustness</li>
+          <li>Emergent capabilities and scaling laws research</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-1">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🧮</span>
+          <div class="sub-card-title">Formal Methods & Logic</div>
+        </div>
+        <ul>
+          <li>Type theory: dependent types, Curry-Howard correspondence</li>
+          <li>Model checking, temporal logic (CTL, LTL)</li>
+          <li>Program verification: Hoare logic, separation logic</li>
+          <li>Proof assistants: Coq, Lean 4, Agda, Isabelle</li>
+          <li>Category theory applications in CS</li>
+          <li>Lambda calculus, combinatory logic</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-2">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">⚛️</span>
+          <div class="sub-card-title">Quantum Computing</div>
+        </div>
+        <ul>
+          <li>Qubits, superposition, entanglement fundamentals</li>
+          <li>Quantum gates and circuits (Qiskit, Cirq)</li>
+          <li>Shor's algorithm, Grover's algorithm</li>
+          <li>Quantum error correction: surface codes</li>
+          <li>Variational quantum algorithms (VQE, QAOA)</li>
+          <li>Quantum complexity classes: BQP, QMA</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-3">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">📡</span>
+          <div class="sub-card-title">Information Theory</div>
+        </div>
+        <ul>
+          <li>Shannon entropy, mutual information, channel capacity</li>
+          <li>Data compression: Huffman, LZ77, arithmetic coding</li>
+          <li>Error-correcting codes: Hamming, Reed-Solomon, LDPC</li>
+          <li>Rate-distortion theory for lossy compression</li>
+          <li>Kolmogorov complexity and minimum description length</li>
+          <li>Network information theory</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="traits-grid reveal">
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">Mathematical Maturity</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">Deep Focus (Hours)</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">Precision in Language</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">Comfort with Abstraction</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Loves</span><span class="trait-chip-value">Proofs & Theorems</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Loves</span><span class="trait-chip-value">Open Problems</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Background</span><span class="trait-chip-value">Math, Physics, CS</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Dislikes</span><span class="trait-chip-value">Vague Requirements</span></div>
+    </div>
+
+    <div class="salary-row reveal">
+      <div>
+        <div class="salary-label">Global Salary Range</div>
+        <div class="salary-range" style="color:var(--theory)">$60k – $500k+ (FAANG research)</div>
+      </div>
+      <div class="salary-bar-wrap">
+        <div class="salary-label">Relative Demand in 2024</div>
+        <div class="salary-bar"><div class="salary-fill" data-width="58" style="width:0%"></div></div>
+      </div>
+      <div>
+        <div class="salary-label">Credentials</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:0.3rem">PhD preferred · NeurIPS · ICML · STOC publications</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ GRAPHIC ══════════════ -->
+<section class="deep-section deep-gr" id="graphic">
+  <div class="deep-inner">
+    <div class="deep-header reveal">
+      <div class="deep-number">04</div>
+      <div class="deep-header-text">
+        <p class="deep-subtitle">Creative & Design Track</p>
+        <div class="stripe"></div>
+        <h2 class="deep-title">Graphic, UI & UX Design</h2>
+        <p class="deep-intro">
+          Design is the bridge between technology and humanity. Without it, even the best software feels
+          cold and hostile. This discipline fuses art, psychology, and engineering — you decide how
+          millions of people feel when they open an app. It's the most interdisciplinary path in tech.
+        </p>
+      </div>
+    </div>
+
+    <div class="subsections">
+      <div class="sub-card reveal reveal-delay-1">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🖌️</span>
+          <div class="sub-card-title">UI Design</div>
+        </div>
+        <ul>
+          <li>Design systems: tokens, components, variants</li>
+          <li>Figma mastery: auto-layout, variables, dev mode</li>
+          <li>Grid systems, spacing scales, typographic hierarchy</li>
+          <li>Color theory: hue, chroma, WCAG contrast ratios</li>
+          <li>Dark mode, high-contrast, and adaptive design</li>
+          <li>Prototyping for stakeholder buy-in</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-2">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🧑‍💼</span>
+          <div class="sub-card-title">UX Research & Strategy</div>
+        </div>
+        <ul>
+          <li>User interviews, contextual inquiry, ethnographic study</li>
+          <li>Usability testing: moderated & unmoderated</li>
+          <li>Jobs-to-be-Done (JTBD) framework</li>
+          <li>Information architecture & card sorting</li>
+          <li>Analytics: Mixpanel, Amplitude, session replays</li>
+          <li>A/B testing, multivariate experiments</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-3">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">✨</span>
+          <div class="sub-card-title">Motion & Interaction Design</div>
+        </div>
+        <ul>
+          <li>Easing curves, spring physics, timing principles</li>
+          <li>After Effects, Rive, Lottie for UI animation</li>
+          <li>Micro-interactions that communicate state</li>
+          <li>CSS animations, GSAP, Framer Motion in code</li>
+          <li>Skeleton loaders, transition design, page feels</li>
+          <li>3D interfaces: Three.js, Spline, WebGL</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-1">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🎯</span>
+          <div class="sub-card-title">Brand & Visual Identity</div>
+        </div>
+        <ul>
+          <li>Logo design: mark, wordmark, combination marks</li>
+          <li>Brand strategy: positioning, personality, voice</li>
+          <li>Typography selection and pairing (type anatomy)</li>
+          <li>Brand guidelines and usage documentation</li>
+          <li>Illustration styles: flat, isometric, 3D, editorial</li>
+          <li>Print: bleed, CMYK, vector mastery in Illustrator</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-2">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">📐</span>
+          <div class="sub-card-title">Product Design</div>
+        </div>
+        <ul>
+          <li>End-to-end product: discovery → delivery</li>
+          <li>Design critique and structured feedback culture</li>
+          <li>Working with PMs on PRDs, user stories, OKRs</li>
+          <li>Balancing aesthetics with business constraints</li>
+          <li>Cross-functional collaboration with engineering</li>
+          <li>Portfolio storytelling and case study writing</li>
+        </ul>
+      </div>
+      <div class="sub-card reveal reveal-delay-3">
+        <div class="sub-card-head">
+          <span class="sub-card-icon">🎬</span>
+          <div class="sub-card-title">Creative Technology</div>
+        </div>
+        <ul>
+          <li>Generative art: p5.js, Processing, TouchDesigner</li>
+          <li>Creative coding with shaders (GLSL)</li>
+          <li>AR/VR design: spatial UI, depth, interaction paradigms</li>
+          <li>AI-assisted design: Midjourney, Stable Diffusion, Runway</li>
+          <li>Data visualization: D3.js, Observable, Flourish</li>
+          <li>Interactive installations, physical computing</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="traits-grid reveal">
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">Empathy-First Thinking</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">Aesthetic Sensitivity</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">Communication</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Key Trait</span><span class="trait-chip-value">Feedback Resilience</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Loves</span><span class="trait-chip-value">Visual Problem Solving</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Loves</span><span class="trait-chip-value">Obsessing Over Details</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Tools</span><span class="trait-chip-value">Figma, Adobe CC, Framer</span></div>
+      <div class="trait-chip"><span class="trait-chip-label">Dislikes</span><span class="trait-chip-value">"Make the logo bigger"</span></div>
+    </div>
+
+    <div class="salary-row reveal">
+      <div>
+        <div class="salary-label">Global Salary Range</div>
+        <div class="salary-range" style="color:var(--graphic)">$50k – $280k</div>
+      </div>
+      <div class="salary-bar-wrap">
+        <div class="salary-label">Relative Demand in 2024</div>
+        <div class="salary-bar"><div class="salary-fill" data-width="80" style="width:0%"></div></div>
+      </div>
+      <div>
+        <div class="salary-label">Portfolio First</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:0.3rem">Behance · Dribbble · Case Studies · Personal Site</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ QUIZ ══════════════ -->
+<section id="quiz" style="padding: 5rem 2rem; border-top: 1px solid var(--border);">
+  <div class="section" style="padding: 0;">
+    <p class="section-label reveal">Self-Assessment</p>
+    <h2 class="section-title reveal">Find Your Path</h2>
+    <p class="section-sub reveal">Answer honestly — no wrong answers. Your instincts know your fit.</p>
+
+    <div class="quiz-wrap reveal">
+      <div class="quiz-progress" id="quizProgress"></div>
+      <p class="quiz-q" id="quizQ"></p>
+      <div class="quiz-options" id="quizOpts"></div>
+      <div class="quiz-result" id="quizResult">
+        <div class="quiz-result-badge" id="quizBadge"></div>
+        <div class="quiz-result-track" id="quizTrack"></div>
+        <p class="quiz-result-desc" id="quizDesc"></p>
+        <button class="quiz-restart" onclick="startQuiz()">↺ Retake Quiz</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ COMPARISON ══════════════ -->
+<section id="compare" style="padding: 5rem 2rem; border-top: 1px solid var(--border);">
+  <div class="section" style="padding:0">
+    <p class="section-label reveal">Side-by-Side</p>
+    <h2 class="section-title reveal">Full Comparison</h2>
+    <p class="section-sub reveal">How the four tracks stack up across key dimensions.</p>
+
+    <div class="table-wrap reveal">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>⚙ Hardware</th>
+            <th>💻 Software</th>
+            <th>🧠 Theory</th>
+            <th>🎨 Graphic/UX</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Coding Required</td>
+            <td>Medium (C/C++, scripts)</td>
+            <td class="dot-high">High (daily core skill)</td>
+            <td>Medium (proofs/pseudocode)</td>
+            <td>Low–Medium (CSS/JS helps)</td>
+          </tr>
+          <tr>
+            <td>Math Intensity</td>
+            <td>Medium (digital logic, physics)</td>
+            <td>Low–Medium (data structures)</td>
+            <td class="dot-high">Very High (graduate level)</td>
+            <td>Low (geometry, ratios)</td>
+          </tr>
+          <tr>
+            <td>Creativity Level</td>
+            <td>Medium</td>
+            <td>High</td>
+            <td>High (theoretical elegance)</td>
+            <td class="dot-high">Very High</td>
+          </tr>
+          <tr>
+            <td>Job Market Size</td>
+            <td>Medium</td>
+            <td class="dot-high">Very Large</td>
+            <td>Small–Medium</td>
+            <td>Large</td>
+          </tr>
+          <tr>
+            <td>Remote Friendly</td>
+            <td>Partially (lab work needed)</td>
+            <td class="dot-high">Very High</td>
+            <td>High (academia remote)</td>
+            <td class="dot-high">Very High</td>
+          </tr>
+          <tr>
+            <td>Physical Work</td>
+            <td class="dot-high">Yes — labs, data centers</td>
+            <td>Minimal</td>
+            <td>Minimal</td>
+            <td>Minimal</td>
+          </tr>
+          <tr>
+            <td>Education Path</td>
+            <td>BS EE/CS + certifications</td>
+            <td>BS CS or self-taught</td>
+            <td>PhD almost required</td>
+            <td>Portfolio &gt; degree</td>
+          </tr>
+          <tr>
+            <td>Time to First Job</td>
+            <td>2–4 years + certs</td>
+            <td>6 months – 4 years</td>
+            <td>5–10 years (PhD)</td>
+            <td>1–3 years (portfolio)</td>
+          </tr>
+          <tr>
+            <td>Salary Ceiling</td>
+            <td>$180k (senior SRE/cloud)</td>
+            <td>$400k+ (FAANG staff)</td>
+            <td>$500k+ (research scientist)</td>
+            <td>$280k (principal designer)</td>
+          </tr>
+          <tr>
+            <td>Best Personality Fit</td>
+            <td>Methodical, hands-on</td>
+            <td>Problem-solver, builder</td>
+            <td>Intellectual, patient</td>
+            <td>Empathetic, visual thinker</td>
+          </tr>
+          <tr>
+            <td>Growth Trajectory</td>
+            <td>Specialist → Architect</td>
+            <td>Junior → Staff → Principal</td>
+            <td>PhD → Postdoc → Professor/Researcher</td>
+            <td>Junior → Lead → Design Director</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>IT · Pathfinder &nbsp;·&nbsp; Built to help you decide &nbsp;·&nbsp; <span>Choose boldly.</span></p>
+</footer>
+
+<script>
+  // ─── CURSOR ───
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  // ─── SCROLL REVEAL ───
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => io.observe(el));
+
+  // ─── SALARY BARS ───
+  const barIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const fill = e.target.querySelector('.salary-fill');
+        if (fill) { fill.style.width = fill.dataset.width + '%'; }
+      }
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.salary-row').forEach(el => barIO.observe(el));
+
+  // ─── QUIZ ───
+  const questions = [
+    {
+      q: "You have a free weekend. What sounds most appealing?",
+      opts: [
+        { text: "Tearing apart an old PC to see how it works", score: { hw: 3 } },
+        { text: "Building a small app or script that solves a daily annoyance", score: { sw: 3 } },
+        { text: "Reading a dense textbook on mathematics or philosophy of computation", score: { th: 3 } },
+        { text: "Redesigning a cluttered app interface in Figma just for fun", score: { gr: 3 } },
+      ]
+    },
+    {
+      q: "When something breaks, what's your instinct?",
+      opts: [
+        { text: "Check physical connections, power, hardware logs first", score: { hw: 3 } },
+        { text: "Read the stack trace and trace the bug through code", score: { sw: 3 } },
+        { text: "Think about the root cause systematically before touching anything", score: { th: 3 } },
+        { text: "Notice immediately how confusing the error message design is", score: { gr: 3 } },
+      ]
+    },
+    {
+      q: "Which college class would you enjoy most?",
+      opts: [
+        { text: "Digital circuits and computer architecture", score: { hw: 3, th: 1 } },
+        { text: "Data structures and algorithms (with coding projects)", score: { sw: 3, th: 1 } },
+        { text: "Theory of computation and formal languages", score: { th: 3 } },
+        { text: "Typography and visual communication", score: { gr: 3 } },
+      ]
+    },
+    {
+      q: "What kind of feedback makes you happiest?",
+      opts: [
+        { text: "'The network hasn't gone down in 6 months — great job'", score: { hw: 3 } },
+        { text: "'This feature shipped fast and the code is clean'", score: { sw: 3 } },
+        { text: "'Your analysis of that algorithm was brilliant'", score: { th: 3 } },
+        { text: "'This design is so intuitive — users love it'", score: { gr: 3 } },
+      ]
+    },
+    {
+      q: "What scares you most at work?",
+      opts: [
+        { text: "A server room fire or hardware catastrophic failure", score: { hw: 3 } },
+        { text: "Shipping a critical bug to production", score: { sw: 3 } },
+        { text: "Publishing a proof that turns out to be wrong", score: { th: 3 } },
+        { text: "A rebrand that makes everyone hate the product", score: { gr: 3 } },
+      ]
+    },
+    {
+      q: "Which output feels most satisfying to you?",
+      opts: [
+        { text: "A rack of servers humming perfectly in a data center", score: { hw: 3 } },
+        { text: "An app used by thousands of real people", score: { sw: 3 } },
+        { text: "A published theorem or paper cited by researchers", score: { th: 3 } },
+        { text: "A design system used by an entire company", score: { gr: 3 } },
+      ]
+    },
+    {
+      q: "Where would you rather spend your salary?",
+      opts: [
+        { text: "Custom PC builds, oscilloscopes, lab equipment", score: { hw: 3 } },
+        { text: "SaaS tools, cloud credits, programming books", score: { sw: 3 } },
+        { text: "Academic conferences, textbooks, research journals", score: { th: 3 } },
+        { text: "Figma Pro, Adobe CC, design courses, Dribbble Pro", score: { gr: 3 } },
+      ]
+    },
+    {
+      q: "How do you feel about mathematics?",
+      opts: [
+        { text: "I like applied math — enough to understand circuits and signals", score: { hw: 2, th: 1 } },
+        { text: "I use it pragmatically — Big-O, probability when needed", score: { sw: 2 } },
+        { text: "I love it deeply — proofs are beautiful art", score: { th: 3 } },
+        { text: "I prefer visual and spatial reasoning over pure math", score: { gr: 3 } },
+      ]
+    },
+  ];
+
+  const results = {
+    hw: {
+      emoji: '⚙️',
+      label: 'Hardware & Technical IT',
+      color: 'var(--hardware)',
+      desc: 'You thrive at the intersection of physics and computing. Physical systems, real-world debugging, and the satisfaction of reliability are your domain. Explore networking, embedded systems, cloud infrastructure, or hardware engineering.'
+    },
+    sw: {
+      emoji: '💻',
+      label: 'Software Development',
+      color: 'var(--software)',
+      desc: 'You are a builder at heart. You love making things that work — whether that\'s a web app, an AI model, or a game. The largest job market in tech is waiting for you. Pick a niche and go deep.'
+    },
+    th: {
+      emoji: '🧠',
+      label: 'Theoretical Computer Science',
+      color: 'var(--theory)',
+      desc: 'You think at the deepest level. Mathematics excites you, proofs feel like art, and you want to understand why, not just how. Consider a PhD path in algorithms, cryptography, AI theory, or formal methods.'
+    },
+    gr: {
+      emoji: '🎨',
+      label: 'Graphic / UI · UX Design',
+      color: 'var(--graphic)',
+      desc: 'You see interfaces as experiences and products as feelings. You lead with empathy, think visually, and care deeply about how technology makes people feel. Build your portfolio and own your niche in product or brand design.'
+    }
+  };
+
+  let scores = { hw: 0, sw: 0, th: 0, gr: 0 };
+  let current = 0;
+
+  function startQuiz() {
+    scores = { hw: 0, sw: 0, th: 0, gr: 0 };
+    current = 0;
+    document.getElementById('quizResult').classList.remove('show');
+    document.getElementById('quizOpts').style.display = 'flex';
+    document.getElementById('quizQ').style.display = 'block';
+    document.getElementById('quizProgress').style.display = 'flex';
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const prog = document.getElementById('quizProgress');
+    prog.innerHTML = questions.map((_, i) => `<div class="quiz-prog-dot ${i < current ? 'done' : ''}"></div>`).join('');
+
+    const q = questions[current];
+    const qEl = document.getElementById('quizQ');
+    const optsEl = document.getElementById('quizOpts');
+
+    qEl.style.opacity = 0;
+    qEl.style.transform = 'translateY(10px)';
+    qEl.textContent = q.q;
+    setTimeout(() => { qEl.style.transition = 'all 0.3s'; qEl.style.opacity = 1; qEl.style.transform = 'translateY(0)'; }, 10);
+
+    optsEl.innerHTML = q.opts.map((opt, i) => `
+      <button class="quiz-opt" onclick="pickOpt(${i})">
+        <span class="quiz-opt-letter">${String.fromCharCode(65 + i)}</span>
+        <span>${opt.text}</span>
+      </button>
+    `).join('');
+  }
+
+  function pickOpt(i) {
+    const opt = questions[current].opts[i];
+    for (const [key, val] of Object.entries(opt.score || {})) {
+      scores[key] = (scores[key] || 0) + val;
+    }
+    current++;
+    if (current >= questions.length) {
+      showResult();
+    } else {
+      renderQuestion();
+    }
+  }
+
+  function showResult() {
+    const top = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+    const r = results[top];
+    document.getElementById('quizBadge').textContent = r.emoji;
+    document.getElementById('quizTrack').textContent = r.label;
+    document.getElementById('quizTrack').style.color = r.color;
+    document.getElementById('quizDesc').textContent = r.desc;
+    document.getElementById('quizOpts').style.display = 'none';
+    document.getElementById('quizQ').style.display = 'none';
+    document.getElementById('quizProgress').style.display = 'none';
+    document.getElementById('quizResult').classList.add('show');
+  }
+
+  startQuiz();
+</script>
+</body>
+</html>
